@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte francesi - guida del progetto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { background: #fff; color: #222; font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif; line-height: 1.6; margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: #666; margin: 0 0 24px; }
+  h2 { color: #e6a817; font-size: 21px; margin: 40px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #e6a817; }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  code { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: .9em; background: #f0ede8; color: #8b4513; padding: 1px 5px; border-radius: 3px; }
+  pre { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 13px; background: #fffdf0; border-left: 3px solid #e6a817; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .kw { color: #b8860b; font-weight: 600; } .st { color: #2e7d32; } .nu { color: #b85c00; } .va { color: #6a1b9a; font-style: italic; } .cm { color: #6a6a6a; font-style: italic; } .fl { color: #1565c0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { border: 1px solid #e4dcc8; padding: 5px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #e6a817; color: #fff; font-weight: 600; }
+  .label { display: inline-block; background: #f5edd8; padding: 1px 8px; border-radius: 3px; font-size: 12px; font-weight: 600; }
+  .warn { background: #fff8e1; border-left: 3px solid #e6a817; padding: 10px 14px; margin: 14px 0; }
+  .ok { background: #e8f5e9; border-left: 3px solid #2e7d32; padding: 10px 14px; margin: 14px 0; }
+  figure { margin: 16px 0; } figure img { max-width: 100%; border: 1px solid #e4dcc8; } figcaption { font-size: 13px; color: #666; }
+  .two { display: flex; gap: 12px; align-items: flex-start; } .two img { min-width: 0; } .two .w { flex: 2.9; } .two .n { flex: 1; }
+  ol li, ul li { margin: 3px 0; }
+  @media print { h2, h3 { break-after: avoid; } pre, table, figure, .warn, .ok { break-inside: avoid; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Carte francesi</h1>
+<p class="sub">Guida del progetto: 17 giochi con il mazzo francese, React + TypeScript + Vite, PWA. Versione 1.0 del 23 dicembre 2026.</p>
+
+<h2>1. Sintesi</h2>
+<p>L'app contiene i 13 giochi del documento di partenza e quattro aggiunte. Si gioca contro avversari simulati, sul PC o sul telefono, anche senza rete. Un solo tavolo grafico mostra i 13 giochi con avversari, un altro i quattro solitari: aggiungere un gioco significa scriverne le regole, non rifare lo schermo.</p>
+<figure><img src="img/home.jpg" alt="Pagina iniziale con le quattro famiglie di giochi"><figcaption>La pagina iniziale: ogni famiglia è una colonna di carte, con il proprio seme.</figcaption></figure>
+
+<h2>2. Avvio</h2>
+<p>Serve Node.js 22. Con un doppio clic su <code>Carte-Francesi.bat</code> l'app si installa la prima volta, si compila e si apre nel browser.</p>
+<pre><code><span class="kw">npm</span> install
+<span class="kw">npm</span> run dev          <span class="cm"># sviluppo, http://localhost:5177</span>
+<span class="kw">npm</span> run build        <span class="cm"># controllo dei tipi e build in dist/</span>
+<span class="kw">npm</span> run preview      <span class="cm"># prova della build, http://localhost:4177</span>
+<span class="kw">npm</span> test             <span class="cm"># regole e partite automatiche, circa un minuto</span></code></pre>
+
+<h2>3. I giochi</h2>
+<table>
+<thead><tr><th>Gioco</th><th>Giocatori</th><th>Origine</th><th>Come ragiona il computer</th></tr></thead>
+<tbody>
+<tr><td>Scala 40, Burraco, Pinnacolo</td><td>2–6, 2–4, 2–4</td><td>PDF</td><td>Cerca l'insieme di combinazioni di maggior valore; scarta la carta meno legata alle altre</td></tr>
+<tr><td>Machiavelli</td><td>2–5</td><td>PDF</td><td>Trova la mossa che cala più carte, anche ricomponendo tutto il tavolo</td></tr>
+<tr><td>Gin Rummy</td><td>2</td><td>proposta</td><td>Minimizza i punti scoperti</td></tr>
+<tr><td>Dubito</td><td>3–8</td><td>PDF</td><td>Stima la bugia dalle carte che ha in mano e da quelle dichiarate</td></tr>
+<tr><td>Presidente, 8 Americano, Asso che fugge</td><td>4–7, 2–6, 3–10</td><td>PDF</td><td>Regole pratiche: conserva le carte forti, blocca chi sta per finire</td></tr>
+<tr><td>Texas Hold'em</td><td>2–10</td><td>PDF</td><td>Simula 160 finali possibili e confronta la probabilità di vincere con il prezzo da pagare</td></tr>
+<tr><td>Blackjack</td><td>2–7, mazziere compreso</td><td>PDF</td><td>Strategia di base per sei mazzi</td></tr>
+<tr><td>Bridge</td><td>4</td><td>PDF</td><td>Licita naturale; nel gioco prova ogni carta su 24 distribuzioni compatibili</td></tr>
+<tr><td>Cuori</td><td>4</td><td>proposta</td><td>Come il Bridge, su 26 distribuzioni</td></tr>
+<tr><td>Klondike, Spider</td><td>1</td><td>PDF</td><td>Consiglio per priorità delle mosse</td></tr>
+<tr><td>FreeCell</td><td>1</td><td>proposta</td><td>Consiglio da un risolutore: seguendolo si arriva in fondo</td></tr>
+<tr><td>Piramide</td><td>1</td><td>proposta</td><td>Consiglio per priorità delle mosse</td></tr>
+</tbody>
+</table>
+<div class="ok"><span class="label">Gioco leale</span> Gli avversari decidono solo con le proprie carte, quelle scoperte e i conteggi pubblici. Nel Bridge e nelle Cuori le carte nascoste vengono distribuite a caso, non lette.</div>
+<figure><img src="img/burraco.jpg" alt="Una mano di Burraco"><figcaption>Burraco in quattro: prima le combinazioni della tua coppia, poi quelle degli avversari.</figcaption></figure>
+
+<h2>4. Le fasi</h2>
+<table>
+<thead><tr><th>Fase</th><th>Contenuto</th><th>File principali</th></tr></thead>
+<tbody>
+<tr><td>F0</td><td>Regole verificate, struttura, carte disegnate in SVG</td><td><code>cards.ts</code>, <code>types.ts</code>, <code>Card.tsx</code></td></tr>
+<tr><td>F1</td><td>Quattro solitari, trascinamento, annulla, risolutore di FreeCell</td><td><code>solitari.ts</code>, <code>freecell.ts</code>, <code>Solitaire.tsx</code></td></tr>
+<tr><td>F2</td><td>Quattro giochi veloci</td><td><code>veloci.ts</code></td></tr>
+<tr><td>F3</td><td>Cinque giochi di combinazione</td><td><code>melds.ts</code>, <code>rummy.ts</code>, <code>machiavelli.ts</code>, <code>gin.ts</code></td></tr>
+<tr><td>F4</td><td>Quattro giochi di strategia</td><td><code>poker.ts</code>, <code>blackjack.ts</code>, <code>prese.ts</code>, <code>bridge.ts</code>, <code>cuori.ts</code></td></tr>
+<tr><td>F5</td><td>PWA, prove nel browser, documentazione</td><td><code>sw.js</code>, <code>e2e/</code>, <code>docs/</code></td></tr>
+</tbody>
+</table>
+
+<h2>5. Come è fatta</h2>
+<h3>Una carta è un numero</h3>
+<p>Un intero contiene mazzo, seme e valore; −1 è una carta coperta. Le partite diventano JSON semplice, facile da salvare e da confrontare nei test.</p>
+<pre><code><span class="cm">// mazzo * 54 + seme * 13 + (valore - 1); 52 e 53 sono i jolly</span>
+<span class="kw">export const</span> <span class="va">suit</span> = (c) => isJ(c) ? <span class="nu">4</span> : Math.floor((c % <span class="nu">54</span>) / <span class="nu">13</span>);</code></pre>
+<h3>Un contratto per tutti i giochi</h3>
+<p>Ogni gioco espone le stesse funzioni. Il motore descrive che cosa mostrare e quali pulsanti sono attivi; il tavolo disegna senza conoscere le regole.</p>
+<pre><code><span class="kw">interface</span> Game&lt;S&gt; {
+  start(n, opt, seed): S;          <span class="cm">// distribuisce</span>
+  turn(s): number;                 <span class="cm">// chi deve giocare, -1 se la mano è finita</span>
+  play(s, a): void;                <span class="cm">// esegue la mossa o spiega perché non vale</span>
+  bot(s, p): Action;               <span class="cm">// mossa del computer, usata anche per il consiglio</span>
+  view(s, sel): View;              <span class="cm">// che cosa disegnare</span>
+}</code></pre>
+<h3>Per aggiungere un gioco</h3>
+<ol><li>Scrivere un file in <code>src/engine/</code> che realizza <code>Game</code>.</li><li>Aggiungerlo a <code>catalogo.ts</code> con nome, giocatori, opzioni e regole.</li><li>Lanciare <code>npm test</code>: le partite automatiche lo provano con ogni numero di giocatori.</li></ol>
+<h3>Machiavelli: ricomporre il tavolo</h3>
+<p>Il risolutore scorre i valori dall'asso al re e tiene, per ogni seme, la lunghezza delle due scale aperte. Le carte del tavolo sono obbligatorie, quelle in mano facoltative: vince la disposizione che ne usa di più. Il risultato coincide con la ricerca esaustiva su 40 mani casuali.</p>
+<figure><img src="img/machiavelli.jpg" alt="Machiavelli"><figcaption>Machiavelli: si scelgono carte dalla mano o dal tavolo, poi il gruppo di destinazione.</figcaption></figure>
+
+<h2>6. Regole: che cosa è standard e che cosa è una scelta</h2>
+<p>Le regole complete sono nell'app, nella scheda di ogni gioco. Dove esistono varianti ne è stata scelta una:</p>
+<table>
+<thead><tr><th>Gioco</th><th>Scelta</th></tr></thead>
+<tbody>
+<tr><td>Scala 40</td><td>Lo scarto si prende solo dopo l'apertura e va usato subito; un jolly per combinazione; il jolly riscattato può restare in mano. Si può chiudere anche nel primo turno, cosa che alcune versioni vietano.</td></tr>
+<tr><td>Burraco</td><td>Pulito 200, semipulito 150, sporco 100. Non è previsto il burraco reale. In tre: pozzetti da 18 e 11, uno contro due.</td></tr>
+<tr><td>Pinnacolo</td><td>È il gioco con più varianti locali. Matte: jolly e 2 neri, una per combinazione. Raddoppiano le scale pulite da sei carte. Il raddoppio dei gruppi puliti da quattro e i 500 punti della pinnacola sono scelte di questa app, coerenti con il PDF che parla di premi alle carte uguali.</td></tr>
+<tr><td>8 Americano</td><td>2 fa pescare e si accumula, asso inverte il giro, 8 cambia seme. Il fante non ha effetti, perché il PDF cita solo assi, 2 e 8.</td></tr>
+<tr><td>Asso che fugge</td><td>Il re blocca lo scambio; di base tre vite.</td></tr>
+<tr><td>Dubito</td><td>Tutti dichiarano lo stesso valore finché qualcuno dubita; quattro carte uguali si eliminano.</td></tr>
+<tr><td>Bridge</td><td>Formula Chicago in quattro smazzate. Senza convenzioni e senza punti per gli onori.</td></tr>
+</tbody>
+</table>
+<div class="two">
+  <figure class="w"><img src="img/bridge.jpg" alt="Bridge"><figcaption>Bridge: quando il contratto è vostro giochi anche la mano di Bruno.</figcaption></figure>
+  <figure class="n"><img src="img/telefono-burraco.jpg" alt="Burraco sul telefono"><figcaption>Lo stesso tavolo sul telefono.</figcaption></figure>
+</div>
+
+<h2>7. Verifiche</h2>
+<table>
+<thead><tr><th>Prova</th><th>Esito</th></tr></thead>
+<tbody>
+<tr><td>Partite automatiche, 13 giochi per ogni numero di giocatori ammesso</td><td>Tutte finiscono, nessuna carta persa o doppia, nessuna mossa irregolare</td></tr>
+<tr><td>Regole: combinazioni, premi, piatti secondari, punteggi del Bridge, cappotto</td><td>84 test superati in totale</td></tr>
+<tr><td>FreeCell seguendo il consiglio</td><td>60 distribuzioni risolte su 60</td></tr>
+<tr><td>Klondike seguendo il consiglio</td><td>19 su 60 girando una carta, 6 su 60 girandone tre</td></tr>
+<tr><td>Spider seguendo il consiglio</td><td>19 su 60 con un seme, nessuna con due o quattro</td></tr>
+<tr><td>Piramide seguendo il consiglio</td><td>20 su 60</td></tr>
+<tr><td>Browser (Chromium, PC e telefono simulato)</td><td>Trascinamento con mouse e dito, ripresa della partita, uso senza rete, mani intere di nove giochi</td></tr>
+</tbody>
+</table>
+<div class="warn"><span class="label">Limiti noti</span> Il consiglio di Klondike, Spider e Piramide guarda solo la mossa immediata: aiuta, non garantisce la vittoria. In FreeCell la prima ricerca può bloccare lo schermo per qualche secondo. Il Bridge del computer è di livello semplice. L'app non è stata provata su un iPhone vero.</div>
+
+<h2>8. Pubblicazione su GitHub Pages</h2>
+<ol>
+<li>Creare su GitHub il repository vuoto <code>carte-francesi</code>.</li>
+<li>Copiare i flussi al loro posto. La cartella <code>.github</code> è protetta e non si può scrivere da remoto, quindi i due file sono in <code>github-workflows</code>. In PowerShell, dalla cartella del progetto:
+<pre><code><span class="kw">mkdir</span> .github\workflows
+<span class="kw">copy</span> github-workflows\*.yml .github\workflows\</code></pre></li>
+<li>Dalla stessa cartella:
+<pre><code><span class="kw">git</span> init -b main
+<span class="kw">git</span> add .
+<span class="kw">git</span> commit -m <span class="st">"Carte francesi 1.0"</span>
+<span class="kw">git</span> remote add origin https://github.com/Auticad/carte-francesi.git
+<span class="kw">git</span> push -u origin main</code></pre></li>
+<li>In Settings, Pages, scegliere «GitHub Actions» come origine e rilanciare il flusso Pages se il primo è fallito.</li>
+</ol>
+<p>L'indirizzo sarà <code>https://auticad.github.io/carte-francesi/</code>. Con un altro nome del repository va cambiato il percorso in <code>vite.config.ts</code>. A ogni nuova versione va aumentato il numero di <code>CACHE</code> in <code>public/sw.js</code>. Sull'iPhone l'app si installa da Safari con «Aggiungi alla schermata Home».</p>
+
+<h2>9. Fonti delle regole</h2>
+<ul>
+<li><a href="https://www.pagat.com/rummy/scala40.html">Pagat, Scala Quaranta</a></li>
+<li><a href="https://www.sisal.it/regole-burraco">Sisal, regole del Burraco</a> e <a href="https://discoverbrombal.com/wp-content/uploads/2025/09/Burraco_istruzioni.pdf">istruzioni Brombal</a> per la versione in tre</li>
+<li><a href="https://modena.avisemiliaromagna.it/wp-content/uploads/2025/10/Regolamento-Pinnacolando-7-28-nov-2025.pdf">Regolamento Pinnacolando 2025</a> e <a href="https://www.aranzulla.it/come-si-gioca-a-pinella-1845393.html">Aranzulla, Pinella</a></li>
+</ul>
+<p>Per gli altri giochi sono state usate le regole più diffuse, senza una fonte dedicata. Le carte sono disegni originali; caratteri Barlow e Zilla Slab con licenza OFL 1.1; codice con licenza MIT.</p>
+</main>
+</body>
+</html>
