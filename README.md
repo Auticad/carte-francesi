@@ -27,7 +27,8 @@ Su Windows basta un doppio clic su `Carte-Francesi.bat`.
 
 ## Che cosa offre
 
-- Consiglio in ogni gioco, con la spiegazione della mossa, e regole sempre consultabili.
+- Consiglio in ogni gioco, con la spiegazione della mossa.
+- Schede delle regole con esempi di carte, tabelle e suggerimenti per chi comincia. Quella del Bridge parte da zero, e in partita l'app spiega che cosa promette ogni dichiarazione del compagno.
 - Partite salvate nel browser e riprese dal punto in cui erano, statistiche per gioco.
 - Avversari che non vedono le carte altrui, con ritmo regolabile.
 - Mazzo a due o quattro colori.
@@ -39,7 +40,7 @@ Su Windows basta un doppio clic su `Carte-Francesi.bat`.
 
 ```
 src/engine/   regole e avversari, senza interfaccia: un file per gioco o famiglia,
-              types.ts (contratto comune), catalogo.ts (elenco, opzioni, regole mostrate)
+              types.ts (contratto comune), catalogo.ts (elenco e opzioni), regole.ts (schede)
 src/ui/       Table.tsx (tutti i giochi con avversari), Solitaire.tsx, Card.tsx (carte in SVG)
 tests/        partite automatiche e controlli sulle regole
 e2e/          prove e schermate nel browser (Python + Playwright)
@@ -49,9 +50,9 @@ docs/         guida HTML
 
 ## Pubblicazione su GitHub Pages
 
-I flussi sono in `.github/workflows/` (copia di partenza in `github-workflows/`): ogni push su `main` esegue i test e pubblica. In Settings, Pages, scegliere "GitHub Actions".
+I flussi sono in `.github/workflows/`: ogni push su `main` esegue i test e pubblica. In Settings, Pages, scegliere "GitHub Actions".
 Il percorso `/carte-francesi/` è in `vite.config.ts`: va cambiato se il repository ha un altro nome. A ogni nuova versione va aumentato il numero di `CACHE` in `public/sw.js`.
 
 ## Licenza
 
-MIT. Le carte sono disegni originali. Caratteri Barlow e Zilla Slab con licenza OFL 1.1.
+MIT. Le carte sono disegni originali. Caratteri Inter e Zilla Slab con licenza OFL 1.1.

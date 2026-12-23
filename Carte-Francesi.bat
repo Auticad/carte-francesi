@@ -1,7 +1,7 @@
 @echo off
-rem Avvia Carte francesi: installa le dipendenze la prima volta, compila e apre l'app nel browser.
+rem Avvia Carte francesi: installa le dipendenze se ne manca una, compila e apre l'app nel browser.
 cd /d "%~dp0"
-if not exist node_modules\react (
+if not exist node_modules\@fontsource\inter (
   echo Prima installazione delle dipendenze...
   call npm install
   if errorlevel 1 goto errore

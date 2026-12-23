@@ -17,7 +17,7 @@ function png(size, pixel) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const GROUND = rgb('#1b5566'), CARD = rgb('#ffffff'), RED = rgb('#c4222e'), INK = rgb('#1b1f27'), EDGE = rgb('#123f4d');
+const GROUND = rgb('#2f6f57'), CARD = rgb('#ffffff'), RED = rgb('#c4222e'), INK = rgb('#1b1f27'), EDGE = rgb('#234f3e');
 const heart = (x, y) => { const a = x * 1.15, b = -y * 1.15 + 0.12, q = a * a + b * b - 0.09; return q * q * q - a * a * b * b * b * 1.0 < 0 && Math.abs(a) < 0.5; };
 const spade = (x, y) => heart(x, -y - 0.03) || (y > 0.05 && y < 0.36 && Math.abs(x) < 0.03 + (y - 0.05) * (y - 0.05) * 1.3);
 const rounded = (x, y, w, h, r) => { const dx = Math.max(Math.abs(x) - w + r, 0), dy = Math.max(Math.abs(y) - h + r, 0); return Math.hypot(dx, dy) - r; };

@@ -9,6 +9,9 @@ import { basic, total } from '../src/engine/blackjack';
 import { bidCode, bridge, bridgeScore, canBid, type Bridge } from '../src/engine/bridge';
 import { cuori, pen, type Cuori } from '../src/engine/cuori';
 import { dubito, otto, presidente, type Dubito, type Otto, type Presid } from '../src/engine/veloci';
+import { CATALOG } from '../src/engine/catalogo';
+import { parse } from '../src/engine/regole';
+import { bidBot, explain } from '../src/engine/bridge';
 import { canMove, hint, move, newSol } from '../src/engine/solitari';
 
 /** 'KS' = re di picche, 'JK' = jolly, un apostrofo indica il secondo mazzo */
@@ -97,4 +100,20 @@ describe('Cuori e veloci', () => {
 describe('solitari', () => {
   it('FreeCell: il consiglio porta alla vittoria', () => { let won = 0; const t = Date.now(); for (let d = 1; d <= 20; d++) { let s = newSol('freecell', {}, d); for (let k = 0; k < 300 && !s.won; k++) { const h = hint(s); if (!h || h === 'mazzo') break; const n = move(s, h); if (n === s) throw new Error('mossa non valida ' + JSON.stringify(h)); s = n; } if (s.won) won++; } console.log('FreeCell risolti', won, 'su 20 in', Date.now() - t, 'ms'); expect(won).toBeGreaterThanOrEqual(19); }, 120000);
   it('FreeCell: limite alle sequenze', () => { const s = newSol('freecell', {}, 1); s.piles.forEach((p) => { p.c = []; p.up = 0; }); s.piles[8].c = C('6S 5H 4S 3H 2S AH'); s.piles[8].up = 6; s.piles[9].c = C('7H'); s.piles[9].up = 1; for (let i = 10; i < 16; i++) { s.piles[i].c = [card(3, i - 1)]; s.piles[i].up = 1; } expect(canMove(s, { from: 8, i: 0, to: 9 })).toBe(false); expect(canMove(s, { from: 8, i: 1, to: 9 })).toBe(false); s.piles[15].c = []; expect(canMove(s, { from: 8, i: 0, to: 9 })).toBe(true); });
+});
+
+describe('schede delle regole', () => {
+  it('ogni gioco ha scopo, svolgimento e consigli; le tabelle sono regolari', () => { for (const g of CATALOG) { expect(g.rules.length, g.id).toBeGreaterThanOrEqual(4); expect(g.rules.some((s) => s.t === 'Per cominciare' || g.id === 'bridge'), g.id).toBe(true); for (const s of g.rules) { expect(s.v || s.es || s.tab, `${g.id} ${s.t}`).toBeTruthy(); if (s.tab) for (const r of s.tab) expect(r.length).toBe(s.tab[0].length); for (const e of s.es ?? []) for (const c of parse(e.c)) expect(c >= 0 && c < 54).toBe(true); } } });
+  it('gli esempi di combinazione sono validi', () => { const ok = (id: string, sec: string, r: MeldRules, n?: number) => CATALOG.find((g) => g.id === id)!.rules.find((s) => s.t === sec)!.es!.slice(0, n).forEach((e) => expect(arrange(parse(e.c).map((c, i, a) => (a.indexOf(c) < i ? c + 54 : c)), r), `${id} ${e.c}`).not.toBeNull()); ok('scala40', 'Le combinazioni', RULES.scala40); ok('burraco', 'Le combinazioni', RULES.burraco); ok('pinnacolo', 'Le combinazioni', RULES.pinnacolo); ok('machiavelli', 'Le combinazioni', MR); });
+  it('le mani di poker sono in ordine decrescente', () => { const es = CATALOG.find((g) => g.id === 'poker')!.rules.find((s) => s.t.startsWith('Le mani'))!.es!.map((e) => handKind(evaluate(parse(e.c)))); expect(es).toEqual([8, 7, 6, 5, 4, 3, 2, 1, 0]); });
+  it('gli esempi di punteggio del Bridge tornano', () => { expect([bridgeScore(2, 2, 0, false, 8), bridgeScore(3, 4, 0, false, 9), bridgeScore(4, 3, 0, false, 10), bridgeScore(6, 2, 0, false, 12)]).toEqual([110, 400, 420, 980]); });
+  it('la tabella delle aperture coincide con la licita del computer', () => {
+    const open = (h: string): number => { const s = bridge.start(4, {}, 1) as Bridge; s.at = 0; s.bids = []; s.hands[0] = C(h); return bidBot(s, 0); };
+    expect(open('AS KS 8S 6S 3S AH 4H 7D 5D 2D KC 9C 2C')).toBe(bidCode(1, 3)); expect(open('AS QS 8S KH 9H 4H KD QD 7D 5D KC 9C 2C')).toBe(bidCode(1, 4)); expect(open('KS QS 10S 8S 6S 3S 4H 2H 7D 5D 2D 9C 2C')).toBe(0); expect(open('KS QS JS 8S 6S 3S 4H 2H 7D 5D 2D 9C 2C')).toBe(bidCode(2, 3)); expect(open('KS QS JS 10S 8S 6S 3S 4H 2H 7D 5D 9C 2C')).toBe(bidCode(3, 3)); expect(open('AS KS QS AH KH QH AD KD 5D 4D 9C 3C 2C')).toBe(bidCode(2, 0)); expect(open('4S 3S 8S KH 9H 4H 7D 5D 2D QC KC 9C 2C')).toBe(0);
+  });
+  it('la risposta a 1 a cuori segue la tabella', () => {
+    const resp = (h: string): number => { const s = bridge.start(4, {}, 1) as Bridge; s.at = 0; s.bids = [{ p: 2, b: bidCode(1, 2) }, { p: 3, b: 0 }]; s.hands[0] = C(h); return bidBot(s, 0); };
+    expect(resp('9S 8S 4S 10H 9H 4H 7D 5D 2D QC 8C 9C 2C')).toBe(0); expect(resp('9S 8S 4S KH 9H 4H 7D 5D 2D QC KC 9C 2C')).toBe(bidCode(2, 2)); expect(resp('AS 8S 4S KH 9H 4H 7D 5D 2D QC JC 9C QS')).toBe(bidCode(3, 2)); expect(resp('AS 8S 4S KH 9H 4H AD 5D 2D QC 6C 9C 2C')).toBe(bidCode(4, 2));
+    const s = bridge.start(4, {}, 1) as Bridge; s.bids = [{ p: 2, b: bidCode(1, 2) }]; expect(explain(s, 2)).toBe('almeno 12 punti e 5 carte di cuori');
+  });
 });

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { setMuted, unlockAudio } from './audio';
 import { CATALOG, FAMILIES, defaults, info, type Info } from './engine/catalogo';
+import { parse } from './engine/regole';
 import { newSol, type Sol, type SolId } from './engine/solitari';
 import type { Base } from './engine/types';
 import { load, save, type Saved } from './storage';
-import { Defs, Suit } from './ui/Card';
+import { Card, Defs, Suit } from './ui/Card';
 import { Solitaire } from './ui/Solitaire';
 import { Table } from './ui/Table';
 
@@ -16,7 +17,20 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   const r = useRef<HTMLDialogElement>(null); useEffect(() => { const d = r.current; if (d && !d.open) d.showModal(); return () => d?.close(); }, []);
   return <dialog ref={r} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === r.current) onClose(); }}><div className="sheet"><header><h2>{title}</h2><button className="btn tiny" onClick={onClose}>Chiudi</button></header>{children}</div></dialog>;
 }
-const Rules = ({ i }: { i: Info }) => <ul className="rules">{i.rules.map((r, k) => <li key={k}>{r}</li>)}</ul>;
+/** Scheda delle regole: con molte sezioni un indice porta a quella che serve */
+function Rules({ i }: { i: Info }) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div className="rules" ref={box}>
+      {i.rules.length > 8 && <nav className="index" aria-label="Sezioni">{i.rules.map((s, k) => <button key={s.t} onClick={() => box.current?.querySelectorAll('section')[k]?.scrollIntoView({ block: 'start' })}>{s.t}</button>)}</nav>}
+      {i.rules.map((s) => (
+        <section key={s.t}><h3>{s.t}</h3>
+          {s.v && (s.v.length > 1 ? <ul>{s.v.map((x, k) => <li key={k}>{x}</li>)}</ul> : <p>{s.v[0]}</p>)}
+          {s.es?.map((e) => <div className="es" key={e.c + e.t}><span className="escards" style={{ '--w': '44px' } as React.CSSProperties}>{parse(e.c).map((c, k) => <Card key={k} c={c} />)}</span><p>{e.t}</p></div>)}
+          {s.tab && <table><thead><tr>{s.tab[0].map((x) => <th key={x}>{x}</th>)}</tr></thead><tbody>{s.tab.slice(1).map((r, k) => <tr key={k}>{r.map((x, j) => <td key={j}>{x}</td>)}</tr>)}</tbody></table>}
+        </section>))}
+    </div>);
+}
 function Seg<T extends number | string>({ label, values, value, set }: { label: string; values: [T, string][]; value: T; set: (v: T) => void }) {
   return <div className="field"><span>{label}</span><div className="seg" role="group" aria-label={label}>{values.map(([v, t]) => <button key={String(v)} aria-pressed={v === value} onClick={() => set(v)}>{t}</button>)}</div></div>;
 }
@@ -59,6 +73,6 @@ export function App() {
         {S.players.length > 1 && <Seg label={S.id === 'blackjack' ? 'Giocatori, mazziere compreso' : 'Giocatori'} values={S.players.map((n) => [n, String(n)])} value={cfg.n} set={(n) => cfgSet(n, cfg.opt)} />}
         {S.opts.map((o) => <Seg key={o.id} label={o.label} values={o.values} value={cfg.opt[o.id] ?? o.def} set={(x) => cfgSet(cfg.n, { ...cfg.opt, [o.id]: x })} />)}
         <div className="btns">{saved && <button className="btn main" onClick={() => { unlockAudio(); setSetup(null); setPlay(S.id); }}>Riprendi la partita</button>}<button className={`btn ${saved ? '' : 'main'}`} onClick={() => start(S.id, cfg.n, { ...defaults(S), ...cfg.opt })}>Nuova partita</button></div>
-        <h3>Regole</h3><Rules i={S} /></Modal>}{options}
+        <h3 className="rt">Regole</h3><Rules i={S} /></Modal>}{options}
     </div>);
 }

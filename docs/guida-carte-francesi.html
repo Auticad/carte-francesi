@@ -32,21 +32,32 @@
 <body>
 <main>
 <h1>Carte francesi</h1>
-<p class="sub">Guida del progetto: 17 giochi con il mazzo francese, React + TypeScript + Vite, PWA. Versione 1.0 del 23 dicembre 2026.</p>
+<p class="sub">Guida del progetto: 17 giochi con il mazzo francese, React + TypeScript + Vite, PWA. Versione 1.1 del 23 dicembre 2026.</p>
 
 <h2>1. Sintesi</h2>
 <p>L'app contiene i 13 giochi del documento di partenza e quattro aggiunte. Si gioca contro avversari simulati, sul PC o sul telefono, anche senza rete. Un solo tavolo grafico mostra i 13 giochi con avversari, un altro i quattro solitari: aggiungere un gioco significa scriverne le regole, non rifare lo schermo.</p>
 <figure><img src="img/home.jpg" alt="Pagina iniziale con le quattro famiglie di giochi"><figcaption>La pagina iniziale: ogni famiglia è una colonna di carte, con il proprio seme.</figcaption></figure>
 
-<h2>2. Avvio</h2>
-<p>Serve Node.js 22. Con un doppio clic su <code>Carte-Francesi.bat</code> l'app si installa la prima volta, si compila e si apre nel browser.</p>
+<h2>2. Le novità della versione 1.1</h2>
+<h3>Aspetto Tabler con tavolo verde</h3>
+<p>Fondo grigio chiaro, riquadri bianchi, blu primario e carattere Inter, come nelle altre app. Il verde resta solo dove si gioca, così le carte bianche risaltano. La libreria Tabler non è inclusa: i suoi colori sono variabili in cima a <code>styles.css</code>, quelli del panno sono nella regola <code>.table, .sol</code>.</p>
+<pre><code>:root { <span class="va">--cloth</span>: <span class="nu">#f6f8fb</span>; <span class="va">--prim</span>: <span class="nu">#066fd1</span>; <span class="va">--ink</span>: <span class="nu">#182433</span>; }
+.table, .sol { background: <span class="nu">#2f6f57</span>; <span class="va">--deep</span>: <span class="nu">#285f4a</span>; <span class="va">--sun</span>: <span class="nu">#ffd43b</span>; }</code></pre>
+<h3>Regole più complete</h3>
+<p>Ogni gioco ha una scheda divisa in sezioni: scopo, svolgimento, esempi disegnati con le carte, punteggi in tabella e suggerimenti per cominciare. I test controllano che gli esempi siano validi per il motore e che le tabelle del Bridge corrispondano alla licita del computer.</p>
+<figure><img src="img/regole-bridge.jpg" alt="Una sezione della scheda del Bridge"><figcaption>La scheda del Bridge parte da zero: che cos'è una presa, come si dichiara, che cosa rispondere.</figcaption></figure>
+<h3>Il Bridge spiega le dichiarazioni</h3>
+<p>Quando tocca a te dichiarare, l'app ricorda che cosa ha promesso Bruno, per esempio «1♥: almeno 12 punti e 5 carte di cuori». Il consiglio dice che cosa significa per il compagno la dichiarazione proposta.</p>
+
+<h2>3. Avvio</h2>
+<p>Serve Node.js 22. Con un doppio clic su <code>Carte-Francesi.bat</code> l'app installa le dipendenze se ne manca una, si compila e si apre nel browser.</p>
 <pre><code><span class="kw">npm</span> install
 <span class="kw">npm</span> run dev          <span class="cm"># sviluppo, http://localhost:5177</span>
 <span class="kw">npm</span> run build        <span class="cm"># controllo dei tipi e build in dist/</span>
 <span class="kw">npm</span> run preview      <span class="cm"># prova della build, http://localhost:4177</span>
 <span class="kw">npm</span> test             <span class="cm"># regole e partite automatiche, circa un minuto</span></code></pre>
 
-<h2>3. I giochi</h2>
+<h2>4. I giochi</h2>
 <table>
 <thead><tr><th>Gioco</th><th>Giocatori</th><th>Origine</th><th>Come ragiona il computer</th></tr></thead>
 <tbody>
@@ -67,7 +78,7 @@
 <div class="ok"><span class="label">Gioco leale</span> Gli avversari decidono solo con le proprie carte, quelle scoperte e i conteggi pubblici. Nel Bridge e nelle Cuori le carte nascoste vengono distribuite a caso, non lette.</div>
 <figure><img src="img/burraco.jpg" alt="Una mano di Burraco"><figcaption>Burraco in quattro: prima le combinazioni della tua coppia, poi quelle degli avversari.</figcaption></figure>
 
-<h2>4. Le fasi</h2>
+<h2>5. Le fasi</h2>
 <table>
 <thead><tr><th>Fase</th><th>Contenuto</th><th>File principali</th></tr></thead>
 <tbody>
@@ -80,7 +91,7 @@
 </tbody>
 </table>
 
-<h2>5. Come è fatta</h2>
+<h2>6. Come è fatta</h2>
 <h3>Una carta è un numero</h3>
 <p>Un intero contiene mazzo, seme e valore; −1 è una carta coperta. Le partite diventano JSON semplice, facile da salvare e da confrontare nei test.</p>
 <pre><code><span class="cm">// mazzo * 54 + seme * 13 + (valore - 1); 52 e 53 sono i jolly</span>
@@ -95,12 +106,12 @@
   view(s, sel): View;              <span class="cm">// che cosa disegnare</span>
 }</code></pre>
 <h3>Per aggiungere un gioco</h3>
-<ol><li>Scrivere un file in <code>src/engine/</code> che realizza <code>Game</code>.</li><li>Aggiungerlo a <code>catalogo.ts</code> con nome, giocatori, opzioni e regole.</li><li>Lanciare <code>npm test</code>: le partite automatiche lo provano con ogni numero di giocatori.</li></ol>
+<ol><li>Scrivere un file in <code>src/engine/</code> che realizza <code>Game</code>.</li><li>Aggiungerlo a <code>catalogo.ts</code> con nome, giocatori e opzioni, e a <code>regole.ts</code> con la sua scheda.</li><li>Lanciare <code>npm test</code>: le partite automatiche lo provano con ogni numero di giocatori.</li></ol>
 <h3>Machiavelli: ricomporre il tavolo</h3>
 <p>Il risolutore scorre i valori dall'asso al re e tiene, per ogni seme, la lunghezza delle due scale aperte. Le carte del tavolo sono obbligatorie, quelle in mano facoltative: vince la disposizione che ne usa di più. Il risultato coincide con la ricerca esaustiva su 40 mani casuali.</p>
 <figure><img src="img/machiavelli.jpg" alt="Machiavelli"><figcaption>Machiavelli: si scelgono carte dalla mano o dal tavolo, poi il gruppo di destinazione.</figcaption></figure>
 
-<h2>6. Regole: che cosa è standard e che cosa è una scelta</h2>
+<h2>7. Regole: che cosa è standard e che cosa è una scelta</h2>
 <p>Le regole complete sono nell'app, nella scheda di ogni gioco. Dove esistono varianti ne è stata scelta una:</p>
 <table>
 <thead><tr><th>Gioco</th><th>Scelta</th></tr></thead>
@@ -115,16 +126,16 @@
 </tbody>
 </table>
 <div class="two">
-  <figure class="w"><img src="img/bridge.jpg" alt="Bridge"><figcaption>Bridge: quando il contratto è vostro giochi anche la mano di Bruno.</figcaption></figure>
+  <figure class="w"><img src="img/bridge.jpg" alt="Bridge"><figcaption>Bridge: durante la licita l'app spiega la dichiarazione di Bruno.</figcaption></figure>
   <figure class="n"><img src="img/telefono-burraco.jpg" alt="Burraco sul telefono"><figcaption>Lo stesso tavolo sul telefono.</figcaption></figure>
 </div>
 
-<h2>7. Verifiche</h2>
+<h2>8. Verifiche</h2>
 <table>
 <thead><tr><th>Prova</th><th>Esito</th></tr></thead>
 <tbody>
 <tr><td>Partite automatiche, 13 giochi per ogni numero di giocatori ammesso</td><td>Tutte finiscono, nessuna carta persa o doppia, nessuna mossa irregolare</td></tr>
-<tr><td>Regole: combinazioni, premi, piatti secondari, punteggi del Bridge, cappotto</td><td>84 test superati in totale</td></tr>
+<tr><td>Regole: combinazioni, premi, piatti secondari, punteggi del Bridge, cappotto</td><td>90 test superati in totale</td></tr>
 <tr><td>FreeCell seguendo il consiglio</td><td>60 distribuzioni risolte su 60</td></tr>
 <tr><td>Klondike seguendo il consiglio</td><td>19 su 60 girando una carta, 6 su 60 girandone tre</td></tr>
 <tr><td>Spider seguendo il consiglio</td><td>19 su 60 con un seme, nessuna con due o quattro</td></tr>
@@ -134,13 +145,10 @@
 </table>
 <div class="warn"><span class="label">Limiti noti</span> Il consiglio di Klondike, Spider e Piramide guarda solo la mossa immediata: aiuta, non garantisce la vittoria. In FreeCell la prima ricerca può bloccare lo schermo per qualche secondo. Il Bridge del computer è di livello semplice. L'app non è stata provata su un iPhone vero.</div>
 
-<h2>8. Pubblicazione su GitHub Pages</h2>
+<h2>9. Pubblicazione su GitHub Pages</h2>
 <ol>
 <li>Creare su GitHub il repository vuoto <code>carte-francesi</code>.</li>
-<li>Copiare i flussi al loro posto. La cartella <code>.github</code> è protetta e non si può scrivere da remoto, quindi i due file sono in <code>github-workflows</code>. In PowerShell, dalla cartella del progetto:
-<pre><code><span class="kw">mkdir</span> .github\workflows
-<span class="kw">copy</span> github-workflows\*.yml .github\workflows\</code></pre></li>
-<li>Dalla stessa cartella:
+<li>Dalla cartella del progetto:
 <pre><code><span class="kw">git</span> init -b main
 <span class="kw">git</span> add .
 <span class="kw">git</span> commit -m <span class="st">"Carte francesi 1.0"</span>
@@ -148,15 +156,19 @@
 <span class="kw">git</span> push -u origin main</code></pre></li>
 <li>In Settings, Pages, scegliere «GitHub Actions» come origine e rilanciare il flusso Pages se il primo è fallito.</li>
 </ol>
-<p>L'indirizzo sarà <code>https://auticad.github.io/carte-francesi/</code>. Con un altro nome del repository va cambiato il percorso in <code>vite.config.ts</code>. A ogni nuova versione va aumentato il numero di <code>CACHE</code> in <code>public/sw.js</code>. Sull'iPhone l'app si installa da Safari con «Aggiungi alla schermata Home».</p>
+<p>Per pubblicare una versione nuova bastano tre comandi:</p>
+<pre><code><span class="kw">git</span> add .
+<span class="kw">git</span> commit -m <span class="st">"Aspetto Tabler e regole complete"</span>
+<span class="kw">git</span> push</code></pre>
+<p>L'indirizzo è <code>https://auticad.github.io/carte-francesi/</code>. Con un altro nome del repository va cambiato il percorso in <code>vite.config.ts</code>. A ogni nuova versione va aumentato il numero di <code>CACHE</code> in <code>public/sw.js</code>. Sull'iPhone l'app si installa da Safari con «Aggiungi alla schermata Home».</p>
 
-<h2>9. Fonti delle regole</h2>
+<h2>10. Fonti delle regole</h2>
 <ul>
 <li><a href="https://www.pagat.com/rummy/scala40.html">Pagat, Scala Quaranta</a></li>
 <li><a href="https://www.sisal.it/regole-burraco">Sisal, regole del Burraco</a> e <a href="https://discoverbrombal.com/wp-content/uploads/2025/09/Burraco_istruzioni.pdf">istruzioni Brombal</a> per la versione in tre</li>
 <li><a href="https://modena.avisemiliaromagna.it/wp-content/uploads/2025/10/Regolamento-Pinnacolando-7-28-nov-2025.pdf">Regolamento Pinnacolando 2025</a> e <a href="https://www.aranzulla.it/come-si-gioca-a-pinella-1845393.html">Aranzulla, Pinella</a></li>
 </ul>
-<p>Per gli altri giochi sono state usate le regole più diffuse, senza una fonte dedicata. Le carte sono disegni originali; caratteri Barlow e Zilla Slab con licenza OFL 1.1; codice con licenza MIT.</p>
+<p>Per gli altri giochi sono state usate le regole più diffuse, senza una fonte dedicata. Le carte sono disegni originali; caratteri Inter e Zilla Slab con licenza OFL 1.1; codice con licenza MIT.</p>
 </main>
 </body>
 </html>

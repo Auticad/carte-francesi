@@ -6,7 +6,7 @@ import { NAMES, base, fail, log, type Base, type Btn, type Game } from './types'
 /** dichiarazioni: 0 passo, 1 contro, 2 surcontro, 10 + 5 * (livello - 1) + denominazione (0 fiori, 1 quadri, 2 cuori, 3 picche, 4 senza) */
 export const bidCode = (lev: number, den: number): number => 10 + 5 * (lev - 1) + den;
 const lev = (b: number): number => Math.floor((b - 10) / 5) + 1, den = (b: number): number => (b - 10) % 5;
-export const DS = [3, 2, 1, 0, -1], DL = ['♣', '♦', '♥', '♠', 'SA'];
+export const DS = [3, 2, 1, 0, -1], DL = ['♣', '♦', '♥', '♠', 'SA'], DN = ['fiori', 'quadri', 'cuori', 'picche', ''];
 export const bidName = (b: number): string => (b === 0 ? 'passo' : b === 1 ? 'contro' : b === 2 ? 'surcontro' : lev(b) + DL[den(b)]);
 export interface Bridge extends Base { hands: number[][]; start: number[][]; dealer: number; bids: { p: number; b: number }[]; phase: 'licita' | 'gioco'; at: number; contract: number; dbl: number; declarer: number; trick: Played[]; prev: Played[]; done: number[]; tricks: number[]; hand: number; voids: boolean[][] }
 const vul = (s: Bridge, side: number): boolean => s.hand === 4 || ((s.hand === 2 || s.hand === 3) && s.dealer % 2 === side);
@@ -37,7 +37,7 @@ function promise(s: Bridge, p: number): { min: number; len: number[]; n: number 
     if (x.p === p && x.b >= 10) {
       const L = lev(x.b), d = den(x.b); n++;
       if (first && mateBid < 0 && !contract) min = d === 4 ? (L === 1 ? 15 : 20) : L === 1 ? 12 : L === 2 ? (d === 0 ? 20 : 6) : 5;
-      else if (first && mateBid < 0) min = L === 1 ? 8 : L === 2 ? 11 : 6;
+      else if (first && mateBid < 0) min = d === 4 ? 15 : L === 1 ? 8 : L === 2 ? 11 : 6;
       else if (mateBid >= 0) { const jump = x.b - contract >= 6; min = Math.max(min, first ? (d === 4 ? (L === 1 ? 6 : L === 2 ? 10 : 12) : mateBid % 5 === x.b % 5 ? (L === 2 ? 6 : L === 3 ? 10 : 8) : L === 1 ? 6 : 10) : min + (jump ? 3 : 0)); }
       if (d < 4) len[d] = Math.max(len[d] ? len[d] + 1 : 0, mateBid >= 0 && den(mateBid) === d ? 3 : first && mateBid < 0 ? (L === 1 ? (d >= 2 || contract ? 5 : 3) : d === 0 && L === 2 && !contract ? 0 : L === 2 && !contract ? 6 : L >= 3 ? 7 : 5) : 4);
       first = false;
@@ -45,6 +45,19 @@ function promise(s: Bridge, p: number): { min: number; len: number[]; n: number 
     if (x.b >= 10) contract = x.b;
   }
   return { min, len, n };
+}
+/** Spiega in parole l'ultima dichiarazione del posto p, per chi sta imparando. */
+export function explain(s: Bridge, p: number): string {
+  const x = [...s.bids].reverse().find((y) => y.p === p); if (!x) return ''; const b = x.b;
+  if (b === 0) return s.bids.some((y) => y.p === p && y.b >= 10) ? 'non ha altro da aggiungere' : 'non ha abbastanza per dichiarare';
+  if (b === 1) return 'pensa che il contratto avversario cada'; if (b === 2) return 'è sicuro del contratto';
+  const first = s.bids.find((y) => y.b >= 10), m = promise(s, p), d = den(b);
+  if (first === s.bids.find((y) => y.p === p && y.b >= 10) && m.n === 1) {
+    if (b === bidCode(2, 0)) return 'mano fortissima, da 22 punti in su; i fiori non contano';
+    if (b === bidCode(1, 4)) return '15–17 punti e mano bilanciata'; if (b === bidCode(2, 4)) return '20–21 punti e mano bilanciata';
+    if (lev(b) === 2) return `mano debole, 6–10 punti, con sei carte di ${DN[d]}`; if (lev(b) === 3 && d < 4) return `mano debole, 6–10 punti, con sette carte di ${DN[d]}`;
+  }
+  return d === 4 ? `almeno ${m.min} punti, senza un seme da proporre` : `almeno ${m.min} punti e ${m.len[d]} carte di ${DN[d]}`;
 }
 export function bidBot(s: Bridge, p: number): number {
   const h = s.hands[p], P = hcp(h), L = [0, 1, 2, 3].map((d) => h.filter((c) => suit(c) === DS[d]).length), bal = Math.min(...L) >= 2 && L.filter((x) => x === 2).length <= 1, mate = (p + 2) % 4;
@@ -133,7 +146,7 @@ export const bridge: Game<Bridge> = {
     for (let i = 0; i < 24; i++) { const g = guess(un, need, r); ok.forEach((c, j) => { const H = s.hands.map((h, q) => (known.includes(q) ? h.slice() : g[hid.indexOf(q)].slice())); playout(H, s.trick.slice(), at, c, trump, pol, (w) => { if (w % 2 === at % 2) tot[j]++; }); }); }
     const max = Math.max(...tot), best = ok.filter((_, i) => tot[i] >= max - 0.5); return { t: 'play', c: [best.reduce((a, b) => (hi(b) < hi(a) ? b : a))] };
   },
-  say: (s, a) => (a.t === 'bid' ? `Dichiara ${bidName(a.n!)}: hai ${hcp(s.hands[0])} punti onori.` : `Gioca ${nm(a.c![0])}${s.at === 2 ? ' dalla mano di Bruno' : ''}.`),
+  say: (s, a) => (a.t === 'bid' ? (a.n === 0 ? `Dichiara passo: con ${hcp(s.hands[0])} punti onori non conviene salire.` : `Dichiara ${bidName(a.n!)}. Per il compagno significa: ${explain({ ...s, bids: [...s.bids, { p: 0, b: a.n! }] }, 0)}.`) : `Gioca ${nm(a.c![0])}${s.at === 2 ? ' dalla mano di Bruno' : ''}.`),
   view(s) {
     const bid = s.phase === 'licita', me = !s.over && seatBridge(s) === 0, dummy = bid ? -1 : (s.declarer + 2) % 4, opened = s.done.length + s.trick.length > 0, show = s.trick.length ? s.trick : s.prev, tr = bid ? -1 : DS[den(s.contract)], NS = ['Sud', 'Ovest', 'Nord', 'Est'];
     const lastBid = (i: number): string => { const x = s.bids.filter((y) => y.p === i).map((y) => bidName(y.b)); return x.join(' '); }, cell = (b: number, label: string): Btn => ({ label, a: { t: 'bid', n: b }, off: !me || !canBid(s, b), red: b >= 10 && (den(b) === 1 || den(b) === 2) }), low = Math.max(1, Math.min(5, T(s)));
@@ -141,7 +154,7 @@ export const bridge: Game<Bridge> = {
       seats: s.hands.map((h, i) => ({ name: `${NAMES[i]}, ${NS[i]}`, count: h.length, info: i === 2 ? 'compagno' : '', tag: bid ? lastBid(i) : i === s.declarer ? 'giocante' : i === dummy ? 'morto' : '', active: !s.over && s.at === i, cards: s.over ? s.start[i] : (i === dummy && opened) || (i === 2 && human(s) && (opened || s.at === 2)) ? h : undefined })).slice(1),
       zones: bid ? [] : show.map((x) => ({ label: NAMES[x.p], cards: [x.c], kind: 'pila' as const, hot: !s.trick.length && show[winning(show, tr)].p === x.p, note: !s.trick.length && show[winning(show, tr)].p === x.p ? 'presa' : undefined })),
       hand: s.over ? s.start[0] : s.hands[0], pick: me && !bid ? okCards(s) : [], tap: true, handInfo: bid ? `${hcp(s.hands[0])} punti onori${lastBid(0) ? `; hai detto ${lastBid(0)}` : ''}` : `Sud${s.declarer === 0 ? ', giocante' : dummy === 0 ? ', morto' : ''}`,
-      prompt: s.over ? '' : bid ? (me ? 'La tua dichiarazione' : `Dichiara ${NAMES[s.at]}`) : me ? (s.at === 2 ? 'Gioca una carta dalla mano di Bruno' : 'Gioca una carta dalla tua mano') : `Tocca a ${NAMES[s.at]}`,
+      prompt: s.over ? '' : bid ? (me ? `${s.bids.some((x) => x.p === 2) ? `Bruno ha detto ${bidName([...s.bids].reverse().find((x) => x.p === 2)!.b)}: ${explain(s, 2)}. ` : ''}La tua dichiarazione` : `Dichiara ${NAMES[s.at]}`) : me ? (s.at === 2 ? 'Gioca una carta dalla mano di Bruno' : 'Gioca una carta dalla tua mano') : `Tocca a ${NAMES[s.at]}`,
       buttons: me && bid ? [cell(1, 'Contro'), cell(2, 'Surcontro'), { ...cell(0, 'Passo'), main: true }] : [],
       grid: me && bid ? { cols: 5, cells: [0, 1, 2].flatMap((k) => [0, 1, 2, 3, 4].map((d) => cell(bidCode(low + k, d), low + k + DL[d]))) } : undefined,
       score: bid ? `smazzata ${s.hand} di 4${vul(s, 0) ? ', siete in zona' : ''}` : `${bidName(s.contract)}${s.dbl ? (s.dbl === 1 ? ' contrato' : ' surcontrato') : ''}, prese ${s.tricks[s.declarer % 2]} su ${lev(s.contract) + 6}`
